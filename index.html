@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SISTEMA COMULSEP - Muestra</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* ===== Estética retro Lotus / Windows 95 ===== */
+*{box-sizing:border-box;font-family:"MS Sans Serif",Tahoma,"Segoe UI",sans-serif;}
+html,body{margin:0;height:100%;}
+body{background:#008080;color:#000;font-size:13px;overflow:hidden;}
+#desktop{height:100vh;display:flex;flex-direction:column;}
+
+/* Barra de menú superior */
+#menubar{background:#c0c0c0;border-bottom:1px solid #808080;display:flex;align-items:center;padding:2px 4px;gap:2px;flex-wrap:wrap;}
+#menubar .brand{font-weight:bold;color:#000080;margin-right:10px;padding:2px 6px;}
+.mbtn{background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:3px 9px;cursor:pointer;font-size:12px;}
+.mbtn:active,.mbtn.active{border-color:#808080 #fff #fff #808080;background:#b0b0b0;}
+.mbtn.accion{font-weight:bold;}
+
+/* Ventana (window) estilo win95 */
+#app{flex:1;overflow:auto;padding:10px;}
+.win{background:#c0c0c0;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:2px 2px 0 #000;margin:0 auto 12px;max-width:1120px;}
+.win>.title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;}
+.win>.title small{font-weight:normal;opacity:.9;}
+.win>.body{padding:12px;}
+.panel{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px;}
+
+/* Botones 3D */
+button,.btn{background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:5px 12px;cursor:pointer;font-size:13px;color:#000;}
+button:active,.btn:active{border-color:#808080 #fff #fff #808080;}
+button:focus{outline:1px dotted #000;outline-offset:-4px;}
+button.primary{font-weight:bold;}
+button:disabled{color:#808080;cursor:default;}
+
+/* Menú principal (pantalla azul de botones) */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.menu-grid .mitem{background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:16px 10px;text-align:center;cursor:pointer;font-weight:bold;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+.menu-grid .mitem:hover{background:#d4d0c8;}
+.menu-grid .mitem:active{border-color:#808080 #fff #fff #808080;}
+.menu-grid .mitem .ic{font-size:22px;}
+.menu-grid .mitem small{font-weight:normal;color:#333;}
+
+/* Tablas estilo hoja de cálculo */
+table.grid{border-collapse:collapse;width:100%;background:#fff;font-size:12px;}
+table.grid th{background:#c0c0c0;border:1px solid #808080;padding:4px 6px;position:sticky;top:0;cursor:pointer;white-space:nowrap;}
+table.grid th:hover{background:#d4d0c8;}
+table.grid td{border:1px solid #d8d8d8;padding:3px 6px;white-space:nowrap;}
+table.grid tr:nth-child(even) td{background:#f3f3f3;}
+table.grid tr.sel td{background:#000080;color:#fff;}
+table.grid tr:hover td{background:#cfe3ff;}
+.num{text-align:right;font-variant-numeric:tabular-nums;}
+.scrollbox{max-height:60vh;overflow:auto;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff;}
+
+/* Formularios */
+.form-row{display:flex;gap:8px;align-items:center;margin-bottom:7px;flex-wrap:wrap;}
+.form-row label{width:150px;text-align:right;}
+input,select,textarea{font-family:inherit;font-size:13px;border:2px solid;border-color:#808080 #fff #fff #808080;padding:3px 5px;background:#fff;}
+input:read-only{background:#e8e8e8;color:#000080;font-weight:bold;}
+.field-sm{width:120px;} .field-md{width:220px;} .field-lg{width:320px;}
+fieldset{border:2px groove #dfdfdf;margin:8px 0;padding:8px 10px;}
+legend{font-weight:bold;padding:0 4px;}
+
+/* Tarjetas de totales (KPIs) */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px;}
+.kpi{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px 10px;}
+.kpi .k{font-size:11px;color:#444;} .kpi .v{font-size:18px;font-weight:bold;color:#000080;}
+.toolbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.hint{font-size:11px;color:#333;}
+.badge{display:inline-block;padding:1px 6px;border:1px solid #808080;background:#efefef;font-size:11px;}
+.ok{color:#006600;} .warn{color:#aa0000;}
+.statusbar{background:#c0c0c0;border-top:1px solid #808080;padding:3px 8px;font-size:11px;display:flex;justify-content:space-between;}
+/* ===== Gráficos retro monocromáticos (monitor fósforo verde) ===== */
+.crt{background:#00140a;border:3px solid;border-color:#404040 #a0a0a0 #a0a0a0 #404040;padding:14px 12px 8px;position:relative;overflow:hidden;color:#39ff88;font-family:"Consolas","Courier New",monospace;}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.25) 3px);mix-blend-mode:multiply;}
+.crt .ctitle{font-size:12px;letter-spacing:1px;color:#8affc0;text-shadow:0 0 6px #1f8;margin-bottom:8px;text-transform:uppercase;}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;border-left:1px solid #1c6b45;border-bottom:1px solid #1c6b45;padding:0 2px;}
+.chart .bar{flex:1 1 0;min-width:3px;background:linear-gradient(180deg,#5dff9f,#0a9b52);box-shadow:0 0 6px #0f6,inset 0 0 3px #bfffd8;height:0;transform-origin:bottom;transition:height .9s cubic-bezier(.2,.9,.3,1);position:relative;}
+.chart .bar:hover{background:linear-gradient(180deg,#bfffe0,#13c468);}
+.chart .bar .tip{position:absolute;bottom:102%;left:50%;transform:translateX(-50%);font-size:9px;color:#d7ffe9;white-space:nowrap;opacity:0;transition:opacity .2s;}
+.chart .bar:hover .tip{opacity:1;}
+.crt .xaxis{display:flex;gap:3px;margin-top:3px;font-size:8px;color:#4fbf84;}
+.crt .xaxis span{flex:1 1 0;text-align:center;overflow:hidden;white-space:nowrap;}
+.crt .legend{font-size:10px;color:#7fffb0;margin-top:6px;display:flex;gap:16px;flex-wrap:wrap;}
+@keyframes crtOn{from{filter:brightness(3);opacity:.2}to{filter:brightness(1);opacity:1}}
+.crt{animation:crtOn .5s ease-out;}
+.inv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+@media print{#menubar,.toolbar,.statusbar,.noprint{display:none!important;} body{background:#fff;overflow:visible;} #app{overflow:visible;} .win{box-shadow:none;border:none;max-width:none;}}
+</style>
+</head>
+<body>
+<div id="gate" style="position:fixed;inset:0;background:#008080;display:flex;align-items:center;justify-content:center;z-index:99;padding:12px">
+ <div class="win" style="width:100%;max-width:380px;margin:0"><div class="title"><span>★ COMULSEP · Muestra</span><small>acceso</small></div>
+ <div class="body"><p>Escribe la clave para entrar.</p>
+ <div class="form-row"><input id="gClave" type="password" style="width:100%" onkeydown="if(event.key==='Enter')gEntrar()"></div>
+ <div class="toolbar"><button class="primary" onclick="gEntrar()">Entrar</button><span id="gMsg" class="hint"></span></div>
+ <p class="hint">Versión de muestra: nombres y cédulas son ficticios.</p></div></div></div>
+<script>
+function gEntrar(){ if(document.getElementById('gClave').value.trim().toLowerCase()==="1234"){sessionStorage.setItem('comu_ok','1');document.getElementById('gate').remove();} else document.getElementById('gMsg').innerHTML='<span class="warn">Clave incorrecta</span>'; }
+if(sessionStorage.getItem('comu_ok')==='1')document.getElementById('gate').remove();
+</script>
+<div id="desktop">
+  <div id="menubar">
+    <span class="brand">★ COMULSEP</span><span class="badge" style="background:#ffffc0">MUESTRA · datos ficticios</span>
+    <button class="mbtn" data-go="menu">Menú</button>
+    <button class="mbtn" data-go="clientes">Clientes/Créditos</button>
+    <button class="mbtn accion" data-go="captura">Nuevo Préstamo</button>
+    <button class="mbtn" data-go="pagos">Pagos</button>
+    <button class="mbtn" data-go="cartera">Cartera mes a mes</button>
+    <button class="mbtn" data-go="balance">Balance</button>
+    <button class="mbtn" data-go="utilidades">Utilidades</button>
+    <button class="mbtn" data-go="analitica">📈 Analítica</button>
+    <button class="mbtn" data-go="faltantes">Cuotas faltantes</button>
+    <button class="mbtn" data-go="capital">Capital</button>
+    <button class="mbtn" data-go="inversionistas">Inversionistas</button>
+    <button class="mbtn" data-go="pazsalvo">Paz y Salvo</button>
+    <button class="mbtn" data-go="respaldo">Respaldo</button>
+  </div>
+  <div id="app"></div>
+  <div class="statusbar">
+    <span id="stLeft">Listo.</span>
+    <span id="stRight"></span>
+  </div>
+</div>
+
+<script src="datos.js"></script>
+<script>
+/* ================= NÚCLEO DE DATOS ================= */
+const LSKEY="comulsep_demo_v1";
+let CRED=[], INV=[], MESES=[], ENT=[], TOT={};
+let PAGOS=null; // se carga perezoso (archivo grande)
+
+function loadBase(){
+  const D = window.DATA||{};
+  CRED = (D.creditos||[]).map(c=>({...c}));
+  INV  = (D.inversionistas||[]).map(c=>({...c}));
+  MESES= (D.meses||[]);
+  ENT  = (D.entidades||[]);
+  TOT  = (D.totales||{});
+  // aplicar cambios locales (créditos y pagos nuevos)
+  const ch = JSON.parse(localStorage.getItem(LSKEY)||'{"nuevosCreditos":[],"nuevosPagos":[]}');
+  (ch.nuevosCreditos||[]).forEach(nc=>{ CRED.push(nc); });
+  window._CH = ch;
+  recomputar();
+}
+function saveCambios(){ localStorage.setItem(LSKEY, JSON.stringify(window._CH)); }
+function nextLibranza(){ let m=0; CRED.forEach(c=>{const n=+c.LIBRANZA||0; if(n>m)m=n;}); return m+1; }
+
+function recomputar(){
+  // totales vivos (incluye nuevos)
+  TOT.n_creditos=CRED.length;
+  TOT.capital_colocado=sum(CRED,'DESEMBOLSO');
+  TOT.total_a_cobrar=sum(CRED,'VALOR_TOTA');
+  TOT.recaudado_cap=CRED.reduce((a,c)=>a+(+c.PAG_CAP||0),0);
+  TOT.recaudado_int=CRED.reduce((a,c)=>a+(+c.PAG_INT||0),0);
+  TOT.cartera_saldo_cap=CRED.reduce((a,c)=>a+(+c.SALDO_CAP||0),0);
+}
+function sum(arr,k){return arr.reduce((a,c)=>a+(+c[k]||0),0);}
+function money(n){ n=Math.round(+n||0); const s=Math.abs(n).toLocaleString('es-CO'); return (n<0?'-$':'$')+s; }
+function fecha(s){ if(!s)return''; s=String(s); if(s.length===10)return s.split('-').reverse().join('/'); return s; }
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ================= RUTAS ================= */
+const VIEWS={};
+function go(v,arg){
+  document.querySelectorAll('#menubar .mbtn').forEach(b=>b.classList.toggle('active',b.dataset.go===v));
+  (VIEWS[v]||VIEWS.menu)(arg);
+  document.getElementById('app').scrollTop=0;
+}
+function win(title,sub,bodyHtml){
+  return `<div class="win"><div class="title"><span>${title}</span><small>${sub||''}</small></div><div class="body">${bodyHtml}</div></div>`;
+}
+function setStatus(l,r){ if(l!=null)document.getElementById('stLeft').textContent=l; if(r!=null)document.getElementById('stRight').textContent=r; }
+
+/* ================= MENÚ PRINCIPAL ================= */
+VIEWS.menu=function(){
+  const items=[
+    ['captura','📝','Captura de Préstamos','crédito nuevo + plan'],
+    ['clientes','👥','Clientes / Créditos','buscar y ordenar'],
+    ['pagos','💵','Registro de Pagos','abonos y plan'],
+    ['cartera','📊','Cartera mes a mes','por pagaduría'],
+    ['balance','⚖️','Balance Mensual','recaudo y utilidad'],
+    ['utilidades','📈','Utilidades e Intereses','ganancia'],
+    ['analitica','📊','Analítica','por año y mes'],
+    ['faltantes','⏳','Cuotas Faltantes','pendientes'],
+    ['capital','🏦','Capital','colocado / en calle'],
+    ['inversionistas','🤝','Inversionistas','balances'],
+    ['pazsalvo','📜','Paz y Salvo','certificado'],
+    ['respaldo','💾','Respaldo','copia / restaurar'],
+  ];
+  const grid=items.map(([v,ic,t,s])=>`<div class="mitem" onclick="go('${v}')"><span class="ic">${ic}</span>${t}<small>${s}</small></div>`).join('');
+  const kpis=`<div class="kpis">
+    <div class="kpi"><div class="k">Créditos</div><div class="v">${TOT.n_creditos.toLocaleString('es-CO')}</div></div>
+    <div class="kpi"><div class="k">Capital colocado</div><div class="v">${money(TOT.capital_colocado)}</div></div>
+    <div class="kpi"><div class="k">Saldo en cartera</div><div class="v">${money(TOT.cartera_saldo_cap)}</div></div>
+    <div class="kpi"><div class="k">Interés recaudado</div><div class="v">${money(TOT.recaudado_int)}</div></div>
+    <div class="kpi"><div class="k">Inversionistas</div><div class="v">${TOT.n_inversionistas}</div></div>
+  </div>`;
+  const ent=ENT.map(e=>e.NOMBRE).filter(Boolean).join(' · ');
+  document.getElementById('app').innerHTML=win(
+    'SISTEMA DE INFORMACIÓN COMULSEP','Créditos y Contabilidad',
+    kpis+`<div class="panel" style="background:#c0c0c0;border:none"><div class="menu-grid">${grid}</div></div>
+    <p class="hint">Entidades: ${esc(ent)} &nbsp;·&nbsp; Datos reales cargados (histórico 2004-2024) + lo que registres aquí.</p>`
+  );
+  setStatus('Menú principal','COMULSEP');
+};
+
+/* ================= CLIENTES / CRÉDITOS ================= */
+let cliState={q:'',sort:'FECHA_INIC',dir:-1,limit:300,year:'',mes:'',estado:''};
+function aniosCred(){ const s=new Set(); CRED.forEach(c=>{const y=(c.FECHA_INIC||'').slice(0,4); if(y.length===4)s.add(y);}); return [...s].sort().reverse(); }
+VIEWS.clientes=function(){
+  const cols=[['FECHA_INIC','F. Inicio'],['LIBRANZA','Nº'],['NOMBRE','Nombre'],['CEDULA','Cédula'],['SE_OR_PAGA','Pagaduría'],
+    ['DESEMBOLSO','Prestado'],['VALOR_CUOT','Cuota'],['NUMERO_DE_','Nº C'],['CUOTAS_FALT','Falt'],
+    ['SALDO_CAP','Saldo'],['ESTADO_DOC','Estado']];
+  const years=aniosCred();
+  const body=`
+  <div class="toolbar">
+    <button class="primary" onclick="go('captura')">＋ Nuevo Préstamo</button>
+    <input id="cq" class="field-md" placeholder="Buscar nombre, cédula, pagaduría..." value="${esc(cliState.q)}">
+    <button onclick="cliState.q=cq.value;cliState.limit=300;renderCli()">Buscar</button>
+    <button onclick="cq.value='';cliState.q='';cliState.year='';cliState.mes='';cliState.estado='';VIEWS.clientes()">Limpiar</button>
+  </div>
+  <div class="toolbar">
+    <label>Año:</label><select id="cYear" onchange="cliState.year=this.value;cliState.limit=300;renderCli()"><option value="">Todos</option>${years.map(y=>`<option ${cliState.year===y?'selected':''}>${y}</option>`).join('')}</select>
+    <label>Mes:</label><select id="cMes" onchange="cliState.mes=this.value;renderCli()"><option value="">Todos</option>${['01','02','03','04','05','06','07','08','09','10','11','12'].map(m=>`<option value="${m}" ${cliState.mes===m?'selected':''}>${m}</option>`).join('')}</select>
+    <label>Estado:</label><select id="cEst" onchange="cliState.estado=this.value;renderCli()">
+      <option value="">Todos</option><option value="actual" ${cliState.estado==='actual'?'selected':''}>🟢 Actuales (con saldo)</option><option value="pagado" ${cliState.estado==='pagado'?'selected':''}>✔ Pagados (antiguos)</option></select>
+    <span class="hint">Orden por defecto: <b>más recientes primero</b>. Clic en "Nombre" = A→Z.</span>
+    <span class="hint" id="cliCount"></span>
+  </div>
+  <div class="scrollbox"><table class="grid"><thead><tr>${cols.map(c=>`<th onclick="sortCli('${c[0]}')">${c[1]}${cliState.sort===c[0]?(cliState.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
+  <tbody id="cliRows"></tbody></table></div>
+  <div class="toolbar"><button onclick="cliState.limit+=300;renderCli()">Mostrar más ▼</button><span class="hint">Clic en una fila = ficha del cliente.</span></div>`;
+  document.getElementById('app').innerHTML=win('Clientes / Créditos','Base maestra de la empresa',body);
+  renderCli();
+};
+function sortCli(k){ if(cliState.sort===k)cliState.dir*=-1; else{cliState.sort=k;cliState.dir=(k==='NOMBRE'?1:-1);} renderCli(); }
+function filtRows(){
+  const q=cliState.q.toLowerCase().trim();
+  let rows=CRED.filter(c=>{
+    if(q && !(String(c.NOMBRE||'').toLowerCase().includes(q)||String(c.CEDULA||'').includes(q)||String(c.SE_OR_PAGA||'').toLowerCase().includes(q))) return false;
+    if(cliState.year && (c.FECHA_INIC||'').slice(0,4)!==cliState.year) return false;
+    if(cliState.mes && (c.FECHA_INIC||'').slice(5,7)!==cliState.mes) return false;
+    if(cliState.estado==='actual' && !((+c.SALDO_CAP||0)>0 || (+c.CUOTAS_FALT||0)>0)) return false;
+    if(cliState.estado==='pagado' && ((+c.SALDO_CAP||0)>0 || (+c.CUOTAS_FALT||0)>0)) return false;
+    return true;
+  });
+  const k=cliState.sort,d=cliState.dir;
+  rows.sort((a,b)=>{let x=a[k],y=b[k]; if(['DESEMBOLSO','VALOR_CUOT','NUMERO_DE_','SALDO_CAP','CUOTAS_PAG','CUOTAS_FALT','LIBRANZA'].includes(k)){x=+x||0;y=+y||0;return (x-y)*d;} return String(x||'').localeCompare(String(y||''))*d;});
+  return rows;
+}
+function renderCli(){
+  const rows=filtRows(); const show=rows.slice(0,cliState.limit);
+  const el=document.getElementById('cliRows'); if(!el)return;
+  el.innerHTML=show.map((c)=>{
+    const idx=CRED.indexOf(c);
+    return `<tr onclick="fichaCliente(${idx})">
+      <td>${fecha(c.FECHA_INIC)||'—'}</td><td class="num">${esc(c.LIBRANZA)}</td><td>${esc(c.NOMBRE)}</td><td class="num">${esc(c.CEDULA)}</td><td>${esc(c.SE_OR_PAGA||c.ENTIDAD)}</td>
+      <td class="num">${money(c.DESEMBOLSO)}</td><td class="num">${money(c.VALOR_CUOT)}</td><td class="num">${esc(c.NUMERO_DE_)}</td>
+      <td class="num ${(+c.CUOTAS_FALT>0)?'warn':'ok'}">${esc(c.CUOTAS_FALT||0)}</td>
+      <td class="num">${money(c.SALDO_CAP)}</td><td>${(+c.SALDO_CAP||0)>0||(+c.CUOTAS_FALT||0)>0?'<span class="badge" style="background:#d6ffd6">ACTUAL</span>':'<span class="badge">pagado</span>'}</td></tr>`;
+  }).join('');
+  const ccount=document.getElementById('cliCount'); if(ccount)ccount.textContent=`${rows.length.toLocaleString('es-CO')} crédito(s) · mostrando ${show.length}`;
+  setStatus(`Clientes: ${rows.length}`, 'orden: '+cliState.sort+(cliState.dir>0?' ▲':' ▼'));
+}
+function fichaCliente(idx){
+  const c=CRED[idx];
+  const plan=generarPlan(c);
+  const filasPlan=plan.map(p=>`<tr><td class="num">${p.n}</td><td>${fecha(p.fecha)}</td><td class="num">${money(p.cuota)}</td><td class="num">${money(p.capital)}</td><td class="num">${money(p.interes)}</td><td class="num">${money(p.saldo)}</td><td>${p.estado}</td></tr>`).join('');
+  const body=`
+  <div class="toolbar"><button onclick="go('clientes')">← Volver</button>
+    <button onclick="go('pagos','${esc(c.LIBRANZA)}')">💵 Registrar pago</button>
+    <button onclick="pazSalvoDe(${idx})">📜 Paz y salvo</button>
+    <button onclick="window.print()">🖨 Imprimir</button></div>
+  <fieldset><legend>Datos del crédito Nº ${esc(c.LIBRANZA)}</legend>
+    <div class="form-row"><label>Nombre</label><b>${esc(c.NOMBRE)}</b> &nbsp; <label style="width:60px">Cédula</label>${esc(c.CEDULA)}</div>
+    <div class="form-row"><label>Pagaduría</label>${esc(c.SE_OR_PAGA||'')} &nbsp; <label style="width:60px">Entidad</label>${esc(c.ENTIDAD||'')}</div>
+    <div class="form-row"><label>Clasificación</label>${esc(c.CLASIFICAC||'')} &nbsp; <label style="width:60px">Teléfono</label>${esc(c.TELEFONO||'')}</div>
+    <div class="form-row"><label>Fecha inicio</label>${fecha(c.FECHA_INIC)} &nbsp; <label style="width:90px">Fecha término</label>${fecha(c.FECHA_TERM)}</div>
+  </fieldset>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Valor prestado</div><div class="v">${money(c.DESEMBOLSO)}</div></div>
+    <div class="kpi"><div class="k">Cuota (${esc(c.NUMERO_DE_)} meses)</div><div class="v">${money(c.VALOR_CUOT)}</div></div>
+    <div class="kpi"><div class="k">Total a cobrar</div><div class="v">${money(c.VALOR_TOTA)}</div></div>
+    <div class="kpi"><div class="k">Capital / cuota</div><div class="v">${money(c.CUOTA_CAP)}</div></div>
+    <div class="kpi"><div class="k">Interés / cuota</div><div class="v">${money(c.CUOTA_INT)}</div></div>
+    <div class="kpi"><div class="k">Cuotas pagadas</div><div class="v">${esc(c.CUOTAS_PAG||0)} / ${esc(c.NUMERO_DE_)}</div></div>
+    <div class="kpi"><div class="k">Saldo capital</div><div class="v">${money(c.SALDO_CAP)}</div></div>
+    <div class="kpi"><div class="k">Último pago</div><div class="v" style="font-size:14px">${fecha(c.PAG_ULT)||'—'}</div></div>
+  </div>
+  <fieldset><legend>Plan de pagos</legend>
+   <div class="scrollbox" style="max-height:40vh"><table class="grid"><thead><tr><th>Nº</th><th>Fecha</th><th>Cuota</th><th>Capital</th><th>Interés</th><th>Saldo</th><th>Estado</th></tr></thead><tbody>${filasPlan}</tbody></table></div>
+  </fieldset>`;
+  document.getElementById('app').innerHTML=win('Ficha de Cliente','Crédito '+esc(c.LIBRANZA),body);
+  setStatus('Ficha: '+c.NOMBRE,'');
+}
+function generarPlan(c){
+  const n=+c.NUMERO_DE_||0, cuota=+c.VALOR_CUOT||0, capM=+c.CUOTA_CAP||Math.round((+c.DESEMBOLSO||0)/(n||1)), intM=cuota-capM;
+  let saldo=+c.DESEMBOLSO||0; const pag=+c.CUOTAS_PAG||0; const plan=[];
+  let d=c.FECHA_INIC&&c.FECHA_INIC.length===10?new Date(c.FECHA_INIC):null;
+  for(let i=1;i<=n;i++){
+    saldo=Math.max(saldo-capM,0);
+    let f='';
+    if(d){const dd=new Date(d); dd.setMonth(dd.getMonth()+i); f=dd.toISOString().slice(0,10);}
+    plan.push({n:i,fecha:f,cuota,capital:capM,interes:intM,saldo, estado: i<=pag?'PAGADA':'pendiente'});
+  }
+  return plan;
+}
+
+/* ================= CAPTURA DE PRÉSTAMO ================= */
+VIEWS.captura=function(){
+  const pagad=[...new Set(CRED.map(c=>c.SE_OR_PAGA).filter(Boolean))].sort();
+  const body=`
+  <div class="toolbar"><button onclick="go('menu')">← Menú</button></div>
+  <fieldset><legend>Datos del cliente</legend>
+    <div class="form-row"><label>Nombre completo</label><input id="f_nombre" class="field-lg" autofocus></div>
+    <div class="form-row"><label>Cédula</label><input id="f_cedula" class="field-md"></div>
+    <div class="form-row"><label>Teléfono</label><input id="f_tel" class="field-md"></div>
+    <div class="form-row"><label>Pagaduría</label><input id="f_pag" class="field-md" list="pagList"><datalist id="pagList">${pagad.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+      &nbsp;<label style="width:90px">Clasificación</label>
+      <select id="f_clas"><option>PENSIONADOS</option><option>ACTIVOS</option><option>QUINCENALES</option><option>SEMANALES</option></select></div>
+  </fieldset>
+  <fieldset><legend>Condiciones del crédito</legend>
+    <div class="form-row"><label>Fecha inicio</label><input id="f_fini" type="date" class="field-md" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="form-row"><label>Valor prestado</label><input id="f_desemb" class="field-md num" placeholder="1200000" oninput="calcCredito()"></div>
+    <div class="form-row"><label>Nº de cuotas</label><input id="f_ncuot" class="field-sm num" placeholder="24" oninput="calcCredito()"></div>
+    <div class="form-row"><label>Interés % mensual</label><input id="f_tasa" class="field-sm num" placeholder="9.76" oninput="calcCredito('tasa')">
+      <span class="hint">&nbsp;o fija la cuota →</span>
+      <input id="f_cuota" class="field-sm num" placeholder="cuota" oninput="calcCredito('cuota')"></div>
+  </fieldset>
+  <fieldset><legend>Resultado (automático)</legend>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Cuota mensual</div><div class="v" id="r_cuota">$0</div></div>
+      <div class="kpi"><div class="k">Capital / cuota</div><div class="v" id="r_cap">$0</div></div>
+      <div class="kpi"><div class="k">Interés / cuota</div><div class="v" id="r_int">$0</div></div>
+      <div class="kpi"><div class="k">Total a cobrar</div><div class="v" id="r_total">$0</div></div>
+      <div class="kpi"><div class="k">Fecha término</div><div class="v" id="r_fterm" style="font-size:14px">—</div></div>
+    </div>
+  </fieldset>
+  <div class="toolbar"><button class="primary" onclick="guardarCredito()">💾 Guardar crédito y generar plan</button>
+    <span class="hint" id="capMsg"></span></div>`;
+  document.getElementById('app').innerHTML=win('Captura de Préstamos','Crédito nuevo',body);
+  setStatus('Nuevo préstamo','');
+};
+function calcCredito(origen){
+  const D=+(document.getElementById('f_desemb').value||0);
+  const n=+(document.getElementById('f_ncuot').value||0);
+  let tasa=parseFloat(document.getElementById('f_tasa').value);
+  let cuota=parseFloat(document.getElementById('f_cuota').value);
+  if(!D||!n){return;}
+  const capM=Math.round(D/n);
+  if(origen==='cuota'&&cuota){ const intM=cuota-capM; tasa=intM/D*100; document.getElementById('f_tasa').value=tasa.toFixed(2); }
+  else { if(isNaN(tasa))tasa=0; const intM=Math.round(D*tasa/100); cuota=capM+intM; document.getElementById('f_cuota').value=cuota; }
+  const intM=cuota-capM, total=cuota*n;
+  document.getElementById('r_cuota').textContent=money(cuota);
+  document.getElementById('r_cap').textContent=money(capM);
+  document.getElementById('r_int').textContent=money(intM);
+  document.getElementById('r_total').textContent=money(total);
+  const fi=document.getElementById('f_fini').value;
+  if(fi){const d=new Date(fi);d.setMonth(d.getMonth()+n);document.getElementById('r_fterm').textContent=fecha(d.toISOString().slice(0,10));}
+}
+function guardarCredito(){
+  const g=id=>document.getElementById(id).value.trim();
+  const D=+g('f_desemb'),n=+g('f_ncuot');
+  if(!g('f_nombre')||!g('f_cedula')||!D||!n){ document.getElementById('capMsg').innerHTML='<span class="warn">Falta nombre, cédula, valor prestado o nº de cuotas.</span>'; return; }
+  const capM=Math.round(D/n), cuota=+g('f_cuota')||capM, intM=cuota-capM, total=cuota*n;
+  const fi=g('f_fini'); let fterm=''; if(fi){const d=new Date(fi);d.setMonth(d.getMonth()+n);fterm=d.toISOString().slice(0,10);}
+  const c={LIBRANZA:nextLibranza(),NOMBRE:g('f_nombre').toUpperCase(),CEDULA:g('f_cedula'),TELEFONO:g('f_tel'),
+    SE_OR_PAGA:g('f_pag').toUpperCase(),ENTIDAD:'',CLASIFICAC:g('f_clas'),FECHA:new Date().toISOString().slice(0,10),
+    FECHA_INIC:fi,FECHA_TERM:fterm,DESEMBOLSO:D,NUMERO_DE_:n,VALOR_CUOT:cuota,VALOR_TOTA:total,
+    CUOTA_CAP:capM,CUOTA_INT:intM,TOTAL_CAPI:D,TOTAL_INTE:total-D,ABONO_CAPI:capM,ABONO_INTE:intM,
+    PAG_N:0,PAG_CAP:0,PAG_INT:0,PAG_ULT:'',SALDO_CAP:D,CUOTAS_PAG:0,CUOTAS_FALT:n,ESTADO_DOC:'ACTIVA',_nuevo:true};
+  window._CH.nuevosCreditos.push(c); CRED.push(c); recomputar(); saveCambios();
+  document.getElementById('capMsg').innerHTML=`<span class="ok">✔ Crédito Nº ${c.LIBRANZA} guardado (${c.NOMBRE}). Cuota ${money(cuota)}.</span>`;
+  setTimeout(()=>fichaCliente(CRED.indexOf(c)),700);
+}
+
+/* ================= PAGOS ================= */
+function ensurePagos(cb){
+  if(PAGOS){cb();return;}
+  setStatus('Cargando pagos...','');
+  const sc=document.createElement('script'); sc.src='pagos.js';
+  sc.onload=()=>{ PAGOS=window.PAGOS||[]; (window._CH.nuevosPagos||[]).forEach(p=>PAGOS.push(p)); cb(); };
+  sc.onerror=()=>{ PAGOS=[]; cb(); };
+  document.body.appendChild(sc);
+}
+VIEWS.pagos=function(lib){
+  ensurePagos(()=>{
+    const body=`
+    <div class="toolbar"><button onclick="go('menu')">← Menú</button>
+      <input id="pq" class="field-lg" placeholder="Buscar crédito por nombre, cédula o Nº..." value="${lib?esc(lib):''}">
+      <button onclick="buscarCredPago()">Buscar</button></div>
+    <div id="pagArea"><p class="hint">Busca el crédito para ver su plan y registrar un abono.</p></div>`;
+    document.getElementById('app').innerHTML=win('Registro de Pagos','',body);
+    setStatus('Pagos','');
+    if(lib) buscarCredPago();
+  });
+};
+function buscarCredPago(){
+  const q=document.getElementById('pq').value.toLowerCase().trim();
+  const r=CRED.filter(c=>String(c.LIBRANZA)===q||String(c.NOMBRE||'').toLowerCase().includes(q)||String(c.CEDULA||'').includes(q)).slice(0,30);
+  if(!r.length){document.getElementById('pagArea').innerHTML='<p class="warn">No se encontró.</p>';return;}
+  if(r.length>1){
+    document.getElementById('pagArea').innerHTML='<div class="scrollbox" style="max-height:30vh"><table class="grid"><thead><tr><th>Nº</th><th>Nombre</th><th>Cédula</th><th>Saldo</th></tr></thead><tbody>'+
+     r.map(c=>`<tr onclick="panelPago(${CRED.indexOf(c)})"><td class="num">${esc(c.LIBRANZA)}</td><td>${esc(c.NOMBRE)}</td><td class="num">${esc(c.CEDULA)}</td><td class="num">${money(c.SALDO_CAP)}</td></tr>`).join('')+'</tbody></table></div>';
+  } else panelPago(CRED.indexOf(r[0]));
+}
+function panelPago(idx){
+  const c=CRED[idx];
+  const hist=(PAGOS||[]).filter(p=>String(p.LIBRANZA)===String(c.LIBRANZA)).sort((a,b)=>String(a.FECHA_DE_P).localeCompare(String(b.FECHA_DE_P)));
+  const filas=hist.map(p=>`<tr><td>${fecha(p.FECHA_DE_P)}</td><td class="num">${money((+p.ABONO_CAPI||0)+(+p.ABONO_INTE||0))}</td><td class="num">${money(p.ABONO_CAPI)}</td><td class="num">${money(p.ABONO_INTE)}</td></tr>`).join('');
+  document.getElementById('pagArea').innerHTML=`
+   <fieldset><legend>${esc(c.NOMBRE)} — Crédito ${esc(c.LIBRANZA)}</legend>
+     <div class="kpis">
+       <div class="kpi"><div class="k">Cuota</div><div class="v">${money(c.VALOR_CUOT)}</div></div>
+       <div class="kpi"><div class="k">Cuotas pagadas</div><div class="v">${esc(c.CUOTAS_PAG||0)}/${esc(c.NUMERO_DE_)}</div></div>
+       <div class="kpi"><div class="k">Saldo capital</div><div class="v">${money(c.SALDO_CAP)}</div></div>
+     </div>
+     <div class="form-row"><label>Fecha de pago</label><input id="pg_f" type="date" class="field-md" value="${new Date().toISOString().slice(0,10)}">
+       <label style="width:90px">Valor abono</label><input id="pg_v" class="field-md num" value="${c.VALOR_CUOT||''}">
+       <button class="primary" onclick="registrarPago(${idx})">💾 Registrar</button> <span id="pgMsg" class="hint"></span></div>
+   </fieldset>
+   <fieldset><legend>Historial de pagos (${hist.length})</legend>
+     <div class="scrollbox" style="max-height:35vh"><table class="grid"><thead><tr><th>Fecha</th><th>Abono</th><th>Capital</th><th>Interés</th></tr></thead><tbody>${filas||'<tr><td colspan=4>Sin pagos registrados</td></tr>'}</tbody></table></div>
+   </fieldset>`;
+}
+function registrarPago(idx){
+  const c=CRED[idx]; const f=document.getElementById('pg_f').value; const v=+document.getElementById('pg_v').value||0;
+  if(!f||!v){document.getElementById('pgMsg').innerHTML='<span class="warn">Falta fecha o valor.</span>';return;}
+  const capM=+c.CUOTA_CAP||Math.round((+c.DESEMBOLSO)/(+c.NUMERO_DE_||1)); let cap=Math.min(capM,v); let intp=v-cap;
+  const p={LIBRANZA:c.LIBRANZA,CEDULA:c.CEDULA,NOMBRE:c.NOMBRE,FECHA_DE_P:f,ABONO_CAPI:cap,ABONO_INTE:intp,VALOR_CUOT:v,SE_OR_PAGA:c.SE_OR_PAGA,ENTIDAD:c.ENTIDAD,_nuevo:true};
+  window._CH.nuevosPagos.push(p); if(PAGOS)PAGOS.push(p);
+  c.PAG_CAP=(+c.PAG_CAP||0)+cap; c.PAG_INT=(+c.PAG_INT||0)+intp; c.CUOTAS_PAG=(+c.CUOTAS_PAG||0)+1; c.CUOTAS_FALT=Math.max((+c.NUMERO_DE_||0)-c.CUOTAS_PAG,0);
+  c.SALDO_CAP=Math.max((+c.DESEMBOLSO||0)-c.PAG_CAP,0); c.PAG_ULT=f;
+  recomputar(); saveCambios(); panelPago(idx);
+  document.getElementById('pgMsg').innerHTML=`<span class="ok">✔ Pago registrado.</span>`;
+}
+
+/* ================= CARTERA MES A MES ================= */
+function pagosPorMes(filtroPag){
+  const src=PAGOS||[]; const m={};
+  src.forEach(p=>{const f=String(p.FECHA_DE_P||'');if(f.length<7)return;const mm=f.slice(0,7);if(mm<'2004-01'||mm>'2027-12')return;
+    if(filtroPag&&(p.SE_OR_PAGA||'')!==filtroPag)return;
+    (m[mm]=m[mm]||{cap:0,int:0,n:0});m[mm].cap+=+p.ABONO_CAPI||0;m[mm].int+=+p.ABONO_INTE||0;m[mm].n++;});
+  return Object.entries(m).map(([mes,v])=>({mes,...v,recaudo:v.cap+v.int})).sort((a,b)=>b.mes.localeCompare(a.mes));
+}
+VIEWS.cartera=function(){
+  ensurePagos(()=>{
+    const pagad=[...new Set((PAGOS||[]).map(p=>p.SE_OR_PAGA).filter(Boolean))].sort();
+    render();
+    function render(fp){
+      const rows=pagosPorMes(fp);
+      const tCap=rows.reduce((a,r)=>a+r.cap,0),tInt=rows.reduce((a,r)=>a+r.int,0),tN=rows.reduce((a,r)=>a+r.n,0);
+      const body=`
+      <div class="toolbar"><button onclick="go('menu')">← Menú</button>
+        <label>Pagaduría:</label><select id="cartPag" onchange="VIEWS._cartRender(this.value)"><option value="">— Todas —</option>${pagad.map(p=>`<option ${p===fp?'selected':''}>${esc(p)}</option>`).join('')}</select>
+        <button onclick="window.print()">🖨 Imprimir</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Recaudo total</div><div class="v">${money(tCap+tInt)}</div></div>
+        <div class="kpi"><div class="k">Capital</div><div class="v">${money(tCap)}</div></div>
+        <div class="kpi"><div class="k">Interés (utilidad)</div><div class="v">${money(tInt)}</div></div>
+        <div class="kpi"><div class="k"># Pagos</div><div class="v">${tN.toLocaleString('es-CO')}</div></div>
+      </div>
+      <div class="scrollbox"><table class="grid"><thead><tr><th>Mes</th><th>Recaudo</th><th>Capital</th><th>Interés</th><th># Pagos</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r.mes}</td><td class="num">${money(r.recaudo)}</td><td class="num">${money(r.cap)}</td><td class="num">${money(r.int)}</td><td class="num">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('app').innerHTML=win('Cartera mes a mes',fp?('Pagaduría: '+fp):'Todas las pagadurías',body);
+      setStatus('Cartera mensual','meses: '+rows.length);
+    }
+    VIEWS._cartRender=render;
+  });
+};
+
+/* ================= BALANCE MENSUAL ================= */
+VIEWS.balance=function(){
+  ensurePagos(()=>{
+    const rows=pagosPorMes();
+    const body=`
+    <div class="toolbar"><button onclick="go('menu')">← Menú</button><button onclick="window.print()">🖨 Imprimir</button></div>
+    <p class="hint">Balance de recaudo por mes. El <b>interés</b> es la utilidad del período; el <b>capital</b> es recuperación de lo prestado.</p>
+    <div class="scrollbox"><table class="grid"><thead><tr><th>Mes</th><th>Recaudo total</th><th>Recuperación capital</th><th>Utilidad (interés)</th><th># Pagos</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${r.mes}</td><td class="num">${money(r.recaudo)}</td><td class="num">${money(r.cap)}</td><td class="num ok">${money(r.int)}</td><td class="num">${r.n}</td></tr>`).join('')}</tbody>
+    <tfoot><tr style="font-weight:bold;background:#c0c0c0"><td>TOTAL</td><td class="num">${money(rows.reduce((a,r)=>a+r.recaudo,0))}</td><td class="num">${money(rows.reduce((a,r)=>a+r.cap,0))}</td><td class="num">${money(rows.reduce((a,r)=>a+r.int,0))}</td><td class="num">${rows.reduce((a,r)=>a+r.n,0)}</td></tr></tfoot></table></div>`;
+    document.getElementById('app').innerHTML=win('Balance Mensual','',body);
+    setStatus('Balance mensual','');
+  });
+};
+
+/* ================= UTILIDADES ================= */
+VIEWS.utilidades=function(){
+  ensurePagos(()=>{
+    // por pagaduría
+    const m={}; (PAGOS||[]).forEach(p=>{const k=p.SE_OR_PAGA||p.ENTIDAD||'(sin)';(m[k]=m[k]||{cap:0,int:0,n:0});m[k].cap+=+p.ABONO_CAPI||0;m[k].int+=+p.ABONO_INTE||0;m[k].n++;});
+    const rows=Object.entries(m).map(([k,v])=>({k,...v})).sort((a,b)=>b.int-a.int);
+    const tInt=rows.reduce((a,r)=>a+r.int,0);
+    const body=`
+    <div class="toolbar"><button onclick="go('menu')">← Menú</button><button onclick="window.print()">🖨 Imprimir</button></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Utilidad total (interés cobrado)</div><div class="v">${money(tInt)}</div></div>
+      <div class="kpi"><div class="k">Interés por cobrar (proyectado)</div><div class="v">${money(sum(CRED,'VALOR_TOTA')-sum(CRED,'DESEMBOLSO')-tInt)}</div></div>
+    </div>
+    <fieldset><legend>Interés cobrado por pagaduría</legend>
+    <div class="scrollbox"><table class="grid"><thead><tr><th>Pagaduría</th><th>Interés cobrado</th><th>Capital recaudado</th><th># Pagos</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${esc(r.k)}</td><td class="num ok">${money(r.int)}</td><td class="num">${money(r.cap)}</td><td class="num">${r.n}</td></tr>`).join('')}</tbody></table></div></fieldset>`;
+    document.getElementById('app').innerHTML=win('Utilidades e Intereses','',body);
+    setStatus('Utilidades','');
+  });
+};
+
+/* ================= ANALÍTICA ================= */
+function grupo(arr,keyFn,valFn){const m={};arr.forEach(x=>{const k=keyFn(x);if(k==null||k==='')return;m[k]=(m[k]||0)+(valFn?(+valFn(x)||0):1);});return m;}
+function barChartCat(title, pairs, esMoney){
+  if(!pairs.length) return `<div class="crt"><div class="ctitle">${title}</div><div style="color:#4fbf84;padding:20px 0">Sin datos.</div></div>`;
+  const max=Math.max(...pairs.map(p=>p[1]||0),1);
+  const bars=pairs.map(p=>{const h=Math.round((p[1]||0)/max*100);const val=esMoney?money(p[1]):(p[1]||0).toLocaleString('es-CO');return `<div class="bar" data-h="${h}"><span class="tip">${esc(p[0])}: ${val}</span></div>`;}).join('');
+  const labs=pairs.map(p=>`<span>${esc(String(p[0]))}</span>`).join('');
+  return `<div class="crt"><div class="ctitle">${title}</div><div class="chart">${bars}</div><div class="xaxis">${labs}</div><div class="legend">◉ máx ${esMoney?money(max):max.toLocaleString('es-CO')}</div></div>`;
+}
+let anState={year:''};
+VIEWS.analitica=function(){
+  const anio=c=>(c.FECHA_INIC||'').slice(0,4);
+  const porAnio=grupo(CRED,anio);
+  const colocAnio=grupo(CRED,anio,c=>c.DESEMBOLSO);
+  const saldoAnio=grupo(CRED,anio,c=>c.SALDO_CAP);
+  const pairsAnio=Object.keys(porAnio).filter(y=>y.length===4).sort();
+  const years=pairsAnio.slice().reverse();
+  const cColoc=pairsAnio.map(y=>[y,colocAnio[y]||0]);
+  const cCount=pairsAnio.map(y=>[y,porAnio[y]||0]);
+  const cSaldo=pairsAnio.map(y=>[y,saldoAnio[y]||0]);
+  // pagadurías y clasificación
+  const pag=grupo(CRED,c=>c.SE_OR_PAGA||c.ENTIDAD||'(sin)');
+  const pagColoc=grupo(CRED,c=>c.SE_OR_PAGA||c.ENTIDAD||'(sin)',c=>c.DESEMBOLSO);
+  const topPag=Object.entries(pag).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const clas=grupo(CRED,c=>c.CLASIFICAC||'(sin)');
+  // drill por mes del año elegido
+  let mesChart='';
+  if(anState.year){
+    const sub=CRED.filter(c=>(c.FECHA_INIC||'').slice(0,4)===anState.year);
+    const porMes=grupo(sub,c=>(c.FECHA_INIC||'').slice(5,7));
+    const colocMes=grupo(sub,c=>(c.FECHA_INIC||'').slice(5,7),c=>c.DESEMBOLSO);
+    const mm=['01','02','03','04','05','06','07','08','09','10','11','12'];
+    mesChart=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      ${barChartCat('Créditos por mes · '+anState.year, mm.map(m=>[m,porMes[m]||0]))}
+      ${barChartCat('Capital colocado por mes · '+anState.year, mm.map(m=>[m,colocMes[m]||0]), true)}</div>`;
+  }
+  const body=`
+  <div class="toolbar"><button onclick="go('menu')">← Menú</button>
+    <label>Ver meses del año:</label><select onchange="anState.year=this.value;VIEWS.analitica()"><option value="">— elegir año —</option>${years.map(y=>`<option ${anState.year===y?'selected':''}>${y}</option>`).join('')}</select>
+    <button onclick="window.print()">🖨 Imprimir</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Total créditos (histórico)</div><div class="v">${CRED.length.toLocaleString('es-CO')}</div></div>
+    <div class="kpi"><div class="k">Capital colocado total</div><div class="v">${money(sum(CRED,'DESEMBOLSO'))}</div></div>
+    <div class="kpi"><div class="k">Saldo en cartera</div><div class="v warn">${money(sum(CRED,'SALDO_CAP'))}</div></div>
+    <div class="kpi"><div class="k">Años con actividad</div><div class="v">${pairsAnio.length}</div></div>
+  </div>
+  ${mesChart}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+    ${barChartCat('Créditos otorgados por año', cCount)}
+    ${barChartCat('Capital colocado por año', cColoc, true)}
+  </div>
+  <div style="margin-bottom:10px">${barChartCat('Saldo en cartera por año de origen', cSaldo, true)}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <fieldset><legend>Top pagadurías</legend><div class="scrollbox" style="max-height:34vh"><table class="grid"><thead><tr><th>Pagaduría</th><th># Créd.</th><th>Colocado</th></tr></thead>
+    <tbody>${topPag.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td><td class="num">${money(pagColoc[k]||0)}</td></tr>`).join('')}</tbody></table></div></fieldset>
+   <fieldset><legend>Por clasificación</legend><div class="scrollbox" style="max-height:34vh"><table class="grid"><thead><tr><th>Clasificación</th><th># Créditos</th></tr></thead>
+    <tbody>${Object.entries(clas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join('')}</tbody></table></div></fieldset>
+  </div>`;
+  document.getElementById('app').innerHTML=win('Analítica','Por año y por mes',body);
+  setStatus('Analítica','');
+  setTimeout(animarBarras,80);
+};
+
+/* ================= CUOTAS FALTANTES ================= */
+VIEWS.faltantes=function(){
+  const rows=CRED.filter(c=>(+c.CUOTAS_FALT||0)>0).sort((a,b)=>(+b.SALDO_CAP||0)-(+a.SALDO_CAP||0));
+  const body=`
+  <div class="toolbar"><button onclick="go('menu')">← Menú</button><button onclick="window.print()">🖨 Imprimir</button>
+   <span class="hint">${rows.length} créditos con cuotas pendientes · saldo total ${money(rows.reduce((a,c)=>a+(+c.SALDO_CAP||0),0))}</span></div>
+  <div class="scrollbox"><table class="grid"><thead><tr><th>Nº</th><th>Nombre</th><th>Pagaduría</th><th>Cuota</th><th>Pagadas</th><th>Faltan</th><th>Saldo capital</th></tr></thead>
+  <tbody>${rows.slice(0,800).map(c=>`<tr onclick="fichaCliente(${CRED.indexOf(c)})"><td class="num">${esc(c.LIBRANZA)}</td><td>${esc(c.NOMBRE)}</td><td>${esc(c.SE_OR_PAGA||c.ENTIDAD)}</td><td class="num">${money(c.VALOR_CUOT)}</td><td class="num">${esc(c.CUOTAS_PAG||0)}</td><td class="num warn">${esc(c.CUOTAS_FALT)}</td><td class="num">${money(c.SALDO_CAP)}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('app').innerHTML=win('Cuotas Faltantes / Pendientes','',body);
+  setStatus('Cuotas faltantes: '+rows.length,'');
+};
+
+/* ================= CAPITAL ================= */
+VIEWS.capital=function(){
+  const colocado=sum(CRED,'DESEMBOLSO'), recCap=TOT.recaudado_cap, recInt=TOT.recaudado_int, enCalle=TOT.cartera_saldo_cap;
+  const body=`
+  <div class="toolbar"><button onclick="go('menu')">← Menú</button><button onclick="window.print()">🖨 Imprimir</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Capital colocado (histórico)</div><div class="v">${money(colocado)}</div></div>
+    <div class="kpi"><div class="k">Capital recuperado</div><div class="v">${money(recCap)}</div></div>
+    <div class="kpi"><div class="k">Capital en calle (saldo)</div><div class="v warn">${money(enCalle)}</div></div>
+    <div class="kpi"><div class="k">Utilidad cobrada (interés)</div><div class="v ok">${money(recInt)}</div></div>
+    <div class="kpi"><div class="k">Total a cobrar</div><div class="v">${money(sum(CRED,'VALOR_TOTA'))}</div></div>
+    <div class="kpi"><div class="k"># Créditos</div><div class="v">${CRED.length.toLocaleString('es-CO')}</div></div>
+  </div>
+  <p class="hint">"En calle" = capital prestado que aún no ha regresado (saldo de cartera). "Utilidad" = intereses ya cobrados.</p>`;
+  document.getElementById('app').innerHTML=win('Capital','Real vs. colocado',body);
+  setStatus('Capital','');
+};
+
+/* ================= INVERSIONISTAS ================= */
+VIEWS.inversionistas=function(){
+  const rows=INV.slice().sort((a,b)=>(+b.cap_coloc||0)-(+a.cap_coloc||0));
+  const body=`
+  <div class="toolbar"><button onclick="go('menu')">← Menú</button>
+   <input id="iq" class="field-md" placeholder="Buscar inversionista..." oninput="renderInv()">
+   <span class="hint">${rows.length} inversionistas · clic en el nombre para ver su balance</span></div>
+  <div class="scrollbox"><table class="grid"><thead><tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Capital colocado</th><th>Rendimiento</th><th>Saldo en calle</th></tr></thead>
+  <tbody id="invRows"></tbody></table></div>`;
+  document.getElementById('app').innerHTML=win('Inversionistas','Balances individuales',body);
+  renderInv();
+  setStatus('Inversionistas: '+rows.length,'');
+};
+function renderInv(){
+  const q=(document.getElementById('iq')?document.getElementById('iq').value:'').toLowerCase().trim();
+  const rows=INV.slice().sort((a,b)=>(+b.cap_coloc||0)-(+a.cap_coloc||0)).filter(v=>!q||String(v.NOMBRE||'').toLowerCase().includes(q)||String(v.CODIGO_INT||'').toLowerCase().includes(q));
+  document.getElementById('invRows').innerHTML=rows.map(v=>`<tr onclick="invDetalle('${esc(v.CODIGO_INT)}')">
+    <td><b>${esc(v.CODIGO_INT)}</b></td><td>${esc(v.NOMBRE)}</td><td class="num">${v.n_cred||0}</td>
+    <td class="num">${money(v.cap_coloc)}</td><td class="num ok">${money(v.rec_int)}</td><td class="num">${money(v.saldo)}</td></tr>`).join('');
+}
+function barChart(title, series, key, unidad){
+  if(!series.length) return `<div class="crt"><div class="ctitle">${title}</div><div style="color:#4fbf84;padding:20px 0">Sin movimientos registrados todavía.</div></div>`;
+  const last=series.slice(-24);
+  const max=Math.max(...last.map(s=>s[key]||0),1);
+  const bars=last.map(s=>{const h=Math.round((s[key]||0)/max*100);return `<div class="bar" data-h="${h}"><span class="tip">${s.mes}: ${money(s[key])}</span></div>`;}).join('');
+  const labs=last.map((s,i)=> (i%3===0? `<span>${s.mes.slice(2)}</span>`:`<span></span>`)).join('');
+  return `<div class="crt"><div class="ctitle">${title}</div><div class="chart">${bars}</div><div class="xaxis">${labs}</div>
+    <div class="legend">◉ máx ${money(max)} / mes · últimos ${last.length} meses</div></div>`;
+}
+function animarBarras(){ document.querySelectorAll('.chart .bar').forEach((b,i)=>{ const h=b.getAttribute('data-h'); setTimeout(()=>{b.style.height=h+'%';}, 40+i*18); }); }
+function invDetalle(code){
+  const v=INV.find(x=>String(x.CODIGO_INT)===String(code)); if(!v){go('inversionistas');return;}
+  const creds=CRED.filter(c=>String((c.CODIGO_INT||'')).toUpperCase().trim()===String(code).toUpperCase().trim());
+  const meses=(v.meses||[]).map(m=>({...m,recaudo:(+m.cap||0)+(+m.int||0)}));
+  const totMesRows=meses.slice().reverse().map(m=>`<tr><td>${m.mes}</td><td class="num">${money(m.recaudo)}</td><td class="num">${money(m.cap)}</td><td class="num ok">${money(m.int)}</td><td class="num">${m.n}</td></tr>`).join('');
+  const credRows=creds.slice(0,500).map(c=>`<tr onclick="fichaCliente(${CRED.indexOf(c)})"><td class="num">${esc(c.LIBRANZA)}</td><td>${esc(c.NOMBRE)}</td><td>${esc(c.SE_OR_PAGA||'')}</td><td class="num">${money(c.DESEMBOLSO)}</td><td class="num">${money(c.SALDO_CAP)}</td></tr>`).join('');
+  const body=`
+  <div class="toolbar"><button onclick="go('inversionistas')">← Inversionistas</button><button onclick="window.print()">🖨 Imprimir</button></div>
+  <fieldset><legend>Inversionista</legend>
+    <div class="inv-head"><b style="font-size:16px">${esc(v.NOMBRE)}</b> <span class="badge">Código ${esc(v.CODIGO_INT)}</span>
+    ${v.CEDULA?`<span class="hint">Cédula ${esc(v.CEDULA)}</span>`:''} ${v.TELEFONO?`<span class="hint">Tel ${esc(v.TELEFONO)}</span>`:''}</div>
+  </fieldset>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Capital colocado</div><div class="v">${money(v.cap_coloc)}</div></div>
+    <div class="kpi"><div class="k">Capital en calle (saldo)</div><div class="v warn">${money(v.saldo)}</div></div>
+    <div class="kpi"><div class="k">Capital recuperado</div><div class="v">${money(v.rec_cap)}</div></div>
+    <div class="kpi"><div class="k">Rendimiento (interés)</div><div class="v ok">${money(v.rec_int)}</div></div>
+    <div class="kpi"><div class="k">Créditos</div><div class="v">${v.n_cred||0}</div></div>
+    <div class="kpi"><div class="k">Clientes</div><div class="v">${v.n_clientes||0}</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+    ${barChart('Rendimiento mensual (interés)',meses,'int')}
+    ${barChart('Recaudo mensual (total)',meses,'recaudo')}
+  </div>
+  <fieldset><legend>Balance mes a mes (${meses.length} meses)</legend>
+   <div class="scrollbox" style="max-height:34vh"><table class="grid"><thead><tr><th>Mes</th><th>Recaudo</th><th>Capital</th><th>Interés</th><th># Pagos</th></tr></thead>
+   <tbody>${totMesRows||'<tr><td colspan=5>Sin movimientos aún.</td></tr>'}</tbody>
+   <tfoot><tr style="font-weight:bold;background:#c0c0c0"><td>TOTAL</td><td class="num">${money(v.rec_cap+v.rec_int)}</td><td class="num">${money(v.rec_cap)}</td><td class="num">${money(v.rec_int)}</td><td></td></tr></tfoot></table></div></fieldset>
+  <fieldset><legend>Créditos financiados por ${esc(v.NOMBRE)} (${creds.length})</legend>
+   <div class="scrollbox" style="max-height:30vh"><table class="grid"><thead><tr><th>Nº</th><th>Cliente</th><th>Pagaduría</th><th>Prestado</th><th>Saldo</th></tr></thead>
+   <tbody>${credRows||'<tr><td colspan=5>Sin créditos.</td></tr>'}</tbody></table></div></fieldset>`;
+  document.getElementById('app').innerHTML=win('Balance del Inversionista',esc(v.NOMBRE),body);
+  setStatus('Inversionista: '+v.NOMBRE,'');
+  setTimeout(animarBarras,80);
+}
+
+/* ================= PAZ Y SALVO ================= */
+VIEWS.pazsalvo=function(){
+  const body=`<div class="toolbar"><button onclick="go('menu')">← Menú</button>
+    <input id="psq" class="field-lg" placeholder="Buscar cliente por nombre o cédula...">
+    <button onclick="psBuscar()">Buscar</button></div><div id="psArea"></div>`;
+  document.getElementById('app').innerHTML=win('Paz y Salvo','Certificado',body);
+};
+function psBuscar(){
+  const q=document.getElementById('psq').value.toLowerCase().trim();
+  const r=CRED.filter(c=>String(c.NOMBRE||'').toLowerCase().includes(q)||String(c.CEDULA||'').includes(q)).slice(0,30);
+  document.getElementById('psArea').innerHTML='<div class="scrollbox" style="max-height:30vh"><table class="grid"><tbody>'+r.map(c=>`<tr onclick="pazSalvoDe(${CRED.indexOf(c)})"><td>${esc(c.NOMBRE)}</td><td class="num">${esc(c.CEDULA)}</td><td class="num">${money(c.SALDO_CAP)}</td></tr>`).join('')+'</tbody></table></div>';
+}
+function pazSalvoDe(idx){
+  const c=CRED[idx]; const hoy=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+  const saldo=+c.SALDO_CAP||0;
+  const txt= saldo<=0
+   ? `se encuentra a <b>PAZ Y SALVO</b> en relación al crédito Nº ${esc(c.LIBRANZA)} otorgado por esta cooperativa.`
+   : `presenta un saldo pendiente de <b>${money(saldo)}</b> en el crédito Nº ${esc(c.LIBRANZA)}.`;
+  document.getElementById('psArea').innerHTML=`
+   <div class="toolbar noprint"><button onclick="window.print()">🖨 Imprimir</button></div>
+   <div class="panel" style="padding:30px;max-width:720px;margin:auto">
+     <h2 style="text-align:center">COMULSEP</h2>
+     <p style="text-align:center">Cooperativa de Créditos</p><br>
+     <p>La suscrita Gerente certifica que el(la) señor(a) <b>${esc(c.NOMBRE)}</b>, identificado(a) con cédula de ciudadanía Nº <b>${esc(c.CEDULA)}</b>, ${txt}</p><br>
+     <p>Para constancia se expide a los ${hoy}.</p><br><br>
+     <p>_______________________<br>Directora Comercial</p>
+   </div>`;
+}
+
+/* ================= RESPALDO ================= */
+VIEWS.respaldo=function(){
+  const ch=window._CH;
+  const body=`<div class="toolbar"><button onclick="go('menu')">← Menú</button></div>
+  <fieldset><legend>Tus cambios guardados en este equipo</legend>
+   <p>Créditos nuevos: <b>${ch.nuevosCreditos.length}</b> &nbsp;·&nbsp; Pagos nuevos: <b>${ch.nuevosPagos.length}</b></p>
+   <p class="hint">Se guardan solos en este navegador. Para llevarlos a otro equipo o tener copia, descárgalos:</p>
+   <button class="primary" onclick="descargarRespaldo()">💾 Descargar respaldo (.json)</button>
+   <button onclick="document.getElementById('impf').click()">📂 Restaurar respaldo</button>
+   <input type="file" id="impf" style="display:none" accept=".json" onchange="restaurarRespaldo(this)">
+  </fieldset>
+  <fieldset><legend>Datos base</legend><p class="hint">${TOT.n_creditos} créditos · ${TOT.n_inversionistas} inversionistas · ${TOT.n_pagos} pagos (histórico 2004-2024). Base original de COMULSEP, solo lectura; lo que registras se suma encima.</p></fieldset>`;
+  document.getElementById('app').innerHTML=win('Respaldo / Copia de seguridad','',body);
+};
+function descargarRespaldo(){
+  const blob=new Blob([JSON.stringify(window._CH,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='comulsep_cambios_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function restaurarRespaldo(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=e=>{try{const d=JSON.parse(e.target.result);window._CH=d;saveCambios();loadBase();alert('Respaldo restaurado.');go('menu');}catch(err){alert('Archivo inválido.');}};
+  rd.readAsText(f);
+}
+
+/* ================= ARRANQUE ================= */
+document.getElementById('menubar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
+loadBase();
+go('menu');
+setStatus('Sistema COMULSEP cargado.', TOT.n_creditos+' créditos');
+</script>
+</body>
+</html>
